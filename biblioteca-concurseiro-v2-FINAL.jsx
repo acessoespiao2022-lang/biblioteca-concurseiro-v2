@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronRight, ChevronLeft, BookOpen, Video, FileText, ClipboardList, Award, ExternalLink, Shield, Target, Users, Gavel, Brain, Globe, Calculator, Scale, Building, AlertTriangle, Heart, Copy, Check } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ChevronRight, ChevronLeft, BookOpen, Video, FileText, ClipboardList, Award, ExternalLink, Shield, Target, Users, Gavel, Brain, Globe, Calculator, Scale, Building, AlertTriangle, Heart, Copy, Check, Play, Clock, List } from 'lucide-react';
 
 // =====================================================
 // DADOS DAS CARREIRAS
@@ -2067,9 +2067,72 @@ const conteudoMaterias = {
       { titulo: 'Apostila Gramática e Interpretação', url: 'https://www.google.com/search?q=apostila+gram%C3%A1tica+interpreta%C3%A7%C3%A3o+texto+concurso+pdf', descricao: 'Clique para buscar no Google' },
     ],
     videoaulas: [
-      { titulo: 'Curso Completo de Português', url: 'https://www.youtube.com/results?search_query=curso+completo+portugues+concurso+publico+playlist', descricao: 'Playlists no YouTube' },
-      { titulo: 'Interpretação de Texto para Concursos', url: 'https://www.youtube.com/results?search_query=interpreta%C3%A7%C3%A3o+texto+concurso+aula+completa', descricao: 'Aulas gratuitas' },
-      { titulo: 'Gramática para Concursos', url: 'https://www.youtube.com/results?search_query=gram%C3%A1tica+concurso+p%C3%BAblico+curso+completo', descricao: 'Curso completo grátis' },
+      {
+        titulo: 'Interpretação de Texto — Aula 01: Estratégias Essenciais',
+        url: 'https://www.youtube.com/watch?v=SUBSTITUA_COM_ID_REAL',
+        descricao: 'Aprenda as estratégias fundamentais para interpretar qualquer texto em provas de concursos.',
+        youtube_id: null,
+        topico_id: 'portugues-interpretacao',
+        topico_label: 'Interpretação de Texto',
+        ordem: 1,
+        duracao: '~45min',
+        fonte: 'Gran Cursos Online',
+      },
+      {
+        titulo: 'Interpretação de Texto — Aula 02: Tipologia e Gêneros Textuais',
+        url: 'https://www.youtube.com/watch?v=SUBSTITUA_COM_ID_REAL',
+        descricao: 'Narrativo, descritivo, dissertativo — entenda cada tipo e como identificá-los na prova.',
+        youtube_id: null,
+        topico_id: 'portugues-interpretacao',
+        topico_label: 'Interpretação de Texto',
+        ordem: 2,
+        duracao: '~40min',
+        fonte: 'Gran Cursos Online',
+      },
+      {
+        titulo: 'Interpretação de Texto — Aula 03: Coerência e Coesão',
+        url: 'https://www.youtube.com/watch?v=SUBSTITUA_COM_ID_REAL',
+        descricao: 'Domaine os mecanismos de coesão textual que sempre caem nas provas.',
+        youtube_id: null,
+        topico_id: 'portugues-interpretacao',
+        topico_label: 'Interpretação de Texto',
+        ordem: 3,
+        duracao: '~35min',
+        fonte: 'Gran Cursos Online',
+      },
+      {
+        titulo: 'Gramática — Aula 01: Concordância Verbal e Nominal',
+        url: 'https://www.youtube.com/results?search_query=concord%C3%A2ncia+verbal+nominal+concurso+aula',
+        descricao: 'Regras de concordância mais cobradas em concursos públicos.',
+        youtube_id: null,
+        topico_id: 'portugues-gramatica',
+        topico_label: 'Gramática para Concursos',
+        ordem: 1,
+        duracao: '~50min',
+        fonte: 'Direção Concursos',
+      },
+      {
+        titulo: 'Gramática — Aula 02: Regência Verbal e Nominal',
+        url: 'https://www.youtube.com/results?search_query=reg%C3%AAncia+verbal+nominal+concurso+aula',
+        descricao: 'Entenda as regras de regência e evite erros clássicos nas provas.',
+        youtube_id: null,
+        topico_id: 'portugues-gramatica',
+        topico_label: 'Gramática para Concursos',
+        ordem: 2,
+        duracao: '~45min',
+        fonte: 'Direção Concursos',
+      },
+      {
+        titulo: 'Gramática — Aula 03: Crase',
+        url: 'https://www.youtube.com/results?search_query=crase+concurso+p%C3%BAblico+aula+completa',
+        descricao: 'Tudo sobre o uso da crase, com exemplos e questões de concursos.',
+        youtube_id: null,
+        topico_id: 'portugues-gramatica',
+        topico_label: 'Gramática para Concursos',
+        ordem: 3,
+        duracao: '~30min',
+        fonte: 'Direção Concursos',
+      },
     ],
     questoes: [
       { titulo: 'Simulados de Português - Site 1', url: 'https://www.simulado.profdaviconcursos.com.br/', descricao: 'Questões gratuitas sem cadastro' },
@@ -5404,6 +5467,8 @@ export default function BibliotecaConcurseiro() {
   const [cargoAtual, setCargoAtual] = useState(null);
   const [materiaAtual, setMateriaAtual] = useState(null);
   const [pixCopiado, setPixCopiado] = useState(false);
+  const [videoAtual, setVideoAtual] = useState(null);
+  const [playlistAtual, setPlaylistAtual] = useState([]);
 
   const chavePix = '31996452964';
 
@@ -5451,7 +5516,11 @@ export default function BibliotecaConcurseiro() {
   };
 
   const voltar = () => {
-    if (tela === 'conteudo') {
+    if (tela === 'player') {
+      setTela('conteudo');
+      setVideoAtual(null);
+      setPlaylistAtual([]);
+    } else if (tela === 'conteudo') {
       setTela('materias');
       setMateriaAtual(null);
     } else if (tela === 'materias') {
@@ -5461,6 +5530,12 @@ export default function BibliotecaConcurseiro() {
       setTela('home');
       setCarreiraAtual(null);
     }
+  };
+
+  const irParaPlayer = (video, playlist) => {
+    setVideoAtual(video);
+    setPlaylistAtual(playlist);
+    setTela('player');
   };
 
   // Componente do Módulo PIX - Versão Chamativa
@@ -6327,25 +6402,80 @@ export default function BibliotecaConcurseiro() {
           <div className="bg-white rounded-xl p-4 shadow-md">
             <h3 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
               <Video className="w-5 h-5 text-purple-500" />
-              ðŸŽ¬ Videoaulas Gratuitas
+              🎬 Videoaulas Gratuitas
             </h3>
             <div className="space-y-2">
-              {conteudo.videoaulas.map((item, idx) => (
-                <a
-                  key={idx}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
-                >
-                  <Video className="w-5 h-5 text-purple-500 flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800">{item.titulo}</p>
-                    <p className="text-xs text-purple-600">{item.descricao}</p>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-purple-400 flex-shrink-0" />
-                </a>
-              ))}
+              {(() => {
+                // Pre-process: group videos by topico_id for playlist building
+                const buildPlaylist = (item, idx) => {
+                  if (item.topico_id) {
+                    const playlist = conteudo.videoaulas
+                      .filter(v => v.topico_id === item.topico_id)
+                      .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+                    return playlist;
+                  }
+                  return conteudo.videoaulas.map((v, i) => ({ ...v, ordem: v.ordem ?? i + 1 }));
+                };
+
+                return conteudo.videoaulas.map((item, idx) => {
+                  const usaPlayer = !!(item.youtube_id || item.topico_id);
+                  const playlist = usaPlayer ? buildPlaylist(item, idx) : [];
+
+                  return usaPlayer ? (
+                    <button
+                      key={idx}
+                      onClick={() => irParaPlayer(
+                        { ...item, ordem: item.ordem ?? idx + 1 },
+                        playlist
+                      )}
+                      className="w-full flex items-center gap-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors text-left"
+                    >
+                      <div className="w-9 h-9 bg-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Play className="w-4 h-4 text-white fill-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-800">{item.titulo}</p>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-xs text-purple-600">{item.fonte ?? item.descricao}</p>
+                          {item.duracao && (
+                            <span className="flex items-center gap-1 text-xs text-gray-500">
+                              <Clock className="w-3 h-3" />{item.duracao}
+                            </span>
+                          )}
+                          {item.topico_label && (
+                            <span className="text-xs text-gray-400">· {item.topico_label}</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                        <span className="text-xs text-purple-600 font-medium bg-purple-100 px-2 py-1 rounded-full">
+                          {item.youtube_id ? 'Assistir' : 'Ver playlist'}
+                        </span>
+                        {item.topico_id && playlist.length > 1 && (
+                          <span className="text-xs text-gray-400 flex items-center gap-1">
+                            <List className="w-3 h-3" />{playlist.length} aulas
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  ) : (
+                    <a
+                      key={idx}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
+                    >
+                      <Video className="w-5 h-5 text-purple-500 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-800">{item.titulo}</p>
+                        <p className="text-xs text-purple-600">{item.descricao}</p>
+                      </div>
+                      <ExternalLink className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                    </a>
+                  );
+                });
+              })()}
             </div>
           </div>
 
@@ -6410,6 +6540,209 @@ export default function BibliotecaConcurseiro() {
         {/* Aviso Legal */}
         <div className="max-w-4xl mx-auto px-4 md:px-6 pb-8">
           <AvisoLegal />
+        </div>
+      </div>
+    );
+  }
+
+  // =====================================================
+  // TELA PLAYER DE VIDEOAULA COM PLAYLIST
+  // =====================================================
+  if (tela === 'player' && videoAtual) {
+    const videoIndex = playlistAtual.findIndex(v => v.titulo === videoAtual.titulo);
+    const proximo = videoIndex >= 0 && videoIndex < playlistAtual.length - 1 ? playlistAtual[videoIndex + 1] : null;
+    const anterior = videoIndex > 0 ? playlistAtual[videoIndex - 1] : null;
+    const temPlaylist = playlistAtual.length > 1;
+    const topicoLabel = videoAtual.topico_label || materiaAtual?.nome || '';
+
+    const trocarVideo = (video) => {
+      setVideoAtual(video);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    return (
+      <div className="min-h-screen bg-slate-950 text-white">
+        {/* Header */}
+        <div className="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-10">
+          <div className="max-w-7xl mx-auto flex items-center gap-3">
+            <button
+              onClick={voltar}
+              className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Voltar para {materiaAtual?.nome || 'Matéria'}
+            </button>
+            {temPlaylist && (
+              <span className="text-slate-600 text-sm ml-auto hidden sm:block">
+                Aula {videoIndex + 1} de {playlistAtual.length}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col lg:flex-row max-w-7xl mx-auto">
+          {/* ── Área do Player ── */}
+          <div className="flex-1 p-4 lg:p-6 min-w-0">
+            {/* YouTube embed 16:9 */}
+            <div className="relative w-full rounded-xl overflow-hidden bg-black" style={{ paddingBottom: '56.25%' }}>
+              {videoAtual.youtube_id ? (
+                <iframe
+                  key={videoAtual.youtube_id}
+                  className="absolute inset-0 w-full h-full"
+                  src={`https://www.youtube.com/embed/${videoAtual.youtube_id}?rel=0&modestbranding=1&autoplay=0`}
+                  title={videoAtual.titulo}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-800">
+                  <Video className="w-16 h-16 text-slate-600" />
+                  <p className="text-slate-400 text-center px-4">
+                    Este vídeo está disponível no YouTube
+                  </p>
+                  <a
+                    href={videoAtual.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Assistir no YouTube
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* Info da aula */}
+            <div className="mt-4 space-y-3">
+              <h1 className="text-xl font-bold text-white leading-tight">
+                {videoIndex >= 0 && <span className="text-slate-500 mr-2">{videoIndex + 1}.</span>}
+                {videoAtual.titulo}
+              </h1>
+
+              <div className="flex flex-wrap gap-3 text-sm">
+                {topicoLabel && (
+                  <span className="flex items-center gap-1.5 text-slate-400">
+                    <List className="w-4 h-4" />
+                    {topicoLabel}
+                  </span>
+                )}
+                {videoAtual.duracao && (
+                  <span className="flex items-center gap-1.5 text-slate-400">
+                    <Clock className="w-4 h-4" />
+                    {videoAtual.duracao}
+                  </span>
+                )}
+                {(videoAtual.fonte || videoAtual.descricao) && (
+                  <span className="flex items-center gap-1.5 text-slate-400">
+                    <BookOpen className="w-4 h-4" />
+                    {videoAtual.fonte || videoAtual.descricao}
+                  </span>
+                )}
+              </div>
+
+              {videoAtual.descricao && videoAtual.fonte && (
+                <p className="text-slate-400 text-sm leading-relaxed border-t border-slate-800 pt-3">
+                  {videoAtual.descricao}
+                </p>
+              )}
+            </div>
+
+            {/* Navegação entre aulas */}
+            {temPlaylist && (
+              <div className="mt-6 flex items-center gap-3 border-t border-slate-800 pt-4">
+                {anterior && (
+                  <button
+                    onClick={() => trocarVideo(anterior)}
+                    className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm text-slate-300 transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Aula anterior
+                  </button>
+                )}
+                {proximo && (
+                  <button
+                    onClick={() => trocarVideo(proximo)}
+                    className="ml-auto flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition-colors"
+                  >
+                    Próxima aula
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Módulo PIX compacto */}
+            <div className="mt-6">
+              <ModuloPix compacto />
+            </div>
+          </div>
+
+          {/* ── Sidebar de Playlist ── */}
+          {temPlaylist && (
+            <div className="lg:w-80 xl:w-96 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col">
+              {/* Header da playlist */}
+              <div className="p-4 border-b border-slate-800 sticky top-[57px] bg-slate-900 z-[5]">
+                <div className="flex items-center gap-2 mb-1">
+                  <List className="w-4 h-4 text-blue-400" />
+                  <h2 className="font-bold text-white text-sm">PLAYLIST</h2>
+                </div>
+                {topicoLabel && (
+                  <p className="text-slate-300 font-medium text-base leading-tight">{topicoLabel}</p>
+                )}
+                <p className="text-slate-500 text-xs mt-1">{playlistAtual.length} aulas</p>
+              </div>
+
+              {/* Lista de vídeos */}
+              <div className="overflow-y-auto flex-1 max-h-[70vh] lg:max-h-none">
+                {playlistAtual.map((video, idx) => {
+                  const ativo = video.titulo === videoAtual.titulo;
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => trocarVideo(video)}
+                      className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors border-b border-slate-800/50 ${
+                        ativo
+                          ? 'bg-blue-600/20 border-l-2 border-l-blue-500'
+                          : 'hover:bg-slate-800 border-l-2 border-l-transparent'
+                      }`}
+                    >
+                      {/* Número / Ícone */}
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold ${
+                        ativo ? 'bg-blue-500 text-white' : 'bg-slate-700 text-slate-400'
+                      }`}>
+                        {ativo ? <Play className="w-3 h-3 fill-white" /> : idx + 1}
+                      </div>
+
+                      {/* Texto */}
+                      <div className="flex-1 min-w-0">
+                        <p className={`text-sm font-medium leading-snug ${ativo ? 'text-white' : 'text-slate-300'}`}>
+                          {video.titulo}
+                        </p>
+                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                          {video.duracao && (
+                            <span className="text-xs text-slate-500 flex items-center gap-1">
+                              <Clock className="w-3 h-3" />{video.duracao}
+                            </span>
+                          )}
+                          {(video.fonte || video.descricao) && (
+                            <span className="text-xs text-slate-500 truncate">
+                              {video.fonte || video.descricao}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Badge externo quando sem youtube_id */}
+                      {!video.youtube_id && (
+                        <ExternalLink className="w-3.5 h-3.5 text-slate-600 flex-shrink-0 mt-1" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
